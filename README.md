@@ -11,7 +11,7 @@ for analysis in SQL and Power BI, and a Databricks pipeline with bronze, silver 
 ## Business questions
 
 1. Do deeper discounts come before a jump in best-seller rank or sales?
-2. How often do best-sellers go out of stock, for how long, and in which categories?
+2. Do pre-orders predict how well a book sells after release, and how often do best-sellers sell out?
 3. Which publishers and suppliers dominate each category's best-seller list?
 4. How do prices and promotions change around big sales periods (for example, Tết)?
 
@@ -19,7 +19,7 @@ for analysis in SQL and Power BI, and a Databricks pipeline with bronze, silver 
 
 Best-seller lists of 6 categories, 532 listings:
 
-| Category | On promotion | Average discount | Unavailable |
+| Category | On promotion | Average discount | Pre-order |
 |---|---|---|---|
 | Economics, politics and law | 99% | 30% | 4% |
 | Psychology and life skills | 100% | 29% | 9% |
@@ -30,12 +30,16 @@ Best-seller lists of 6 categories, 532 listings:
 
 - **Almost every best-seller is discounted**, so the useful question is how *deep* a discount is, not
   whether there is one.
-- **Manga stands out**: the smallest discounts and by far the most unavailable titles.
+- **Manga stands out**: the smallest discounts and by far the most pre-orders. Upcoming volumes reach the
+  best-seller list before release: the pre-order for *Detective Conan* volume 108 ranked 3rd.
+- **No listed book was marked sold out.** The only stock label on the lists was *Sắp Có Hàng* (coming
+  soon), and 24 of the 25 labelled books whose product pages were read were pre-orders. Sold-out books
+  may simply drop off the lists, so this does not show that nothing sells out.
 
 This is one day of data, so it is a starting point, not a conclusion. Trends need several weeks.
 
 <!-- Chart to add: save it in docs/ and move this line out of the comment:
-![Unavailable books by category](docs/unavailable_by_category.png)
+![Pre-orders by category](docs/pre_orders_by_category.png)
 -->
 
 ## What it collects each day
@@ -205,6 +209,7 @@ Prices are in VND. Dates are the local date of the run (`snapshot_date` / `date_
 | `rating_avg` | Average rating shown on the card (empty when no reviews) |
 | `in_stock` | False when the card shows a stock label |
 | `stock_label` | The label shown, e.g. *Sắp Có Hàng* (coming soon), *Hết hàng* (sold out) |
+| `stock_status` | `in_stock`, `pre_order` (*Sắp Có Hàng*), `out_of_stock` (*Hết hàng*) or `other` for a new label |
 | `is_trending` | Card shows Fahasa's trending icon |
 
 **`fact_product_daily`**: one row per product per day its product page was read.
@@ -213,7 +218,8 @@ Prices are in VND. Dates are the local date of the run (`snapshot_date` / `date_
 |---|---|
 | `date_key`, `product_id` | Day and product |
 | `price`, `original_price`, `discount_pct` | Prices on the product page |
-| `availability`, `in_stock` | schema.org availability, e.g. `InStock`, `OutOfStock` |
+| `availability`, `in_stock` | schema.org availability, e.g. `InStock`, `PreOrder`, `OutOfStock` |
+| `stock_status` | The same categories as above, taken from `availability` |
 | `rating_value`, `review_count` | Average rating (from the page's star bar, 100% = 5) and number of reviews, as shown on the page |
 | `sold_qty` | The "Đã bán" (units sold) counter, e.g. "16.4k" → 16 400 |
 | `sold_step` | Rounding of that counter: 100 for "16.4k", 1 000 for "3k", 1 for "856" |
@@ -313,7 +319,6 @@ logs/             (git-ignored) one log file per day
 ## Next steps
 
 - Move the warehouse SQL into **dbt** models with tests (`dbt-duckdb`).
-- **Power BI** report on the Parquet export: rank movement, pricing and promotions, stockouts,
+- **Power BI** report on the Parquet export: rank movement, pricing and promotions, pre-orders,
   publisher share.
 - Write up the analysis: findings, KPI definitions and recommendations.
-# fahasa-tracker

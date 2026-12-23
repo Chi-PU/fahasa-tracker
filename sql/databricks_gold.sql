@@ -116,6 +116,11 @@ SELECT
     l.rating_avg,
     l.in_stock,
     l.stock_label,
+    -- "Sắp Có Hàng" (coming soon) marks pre-orders, which are not the same as sold-out books.
+    CASE WHEN l.stock_label IS NULL                THEN 'in_stock'
+         WHEN lower(l.stock_label) = 'sắp có hàng' THEN 'pre_order'
+         WHEN lower(l.stock_label) = 'hết hàng'    THEN 'out_of_stock'
+         ELSE 'other' END                                   AS stock_status,
     l.is_trending
 FROM ranked l
 WINDOW w AS (PARTITION BY l.category_key, l.sort_order, l.product_id ORDER BY l.snapshot_date);
@@ -133,6 +138,11 @@ SELECT
          THEN round(100 * (1 - price / original_price), 1) ELSE 0 END AS discount_pct,
     availability,
     in_stock,
+    CASE WHEN availability IS NULL                 THEN NULL
+         WHEN availability = 'InStock'             THEN 'in_stock'
+         WHEN availability = 'PreOrder'            THEN 'pre_order'
+         WHEN availability IN ('OutOfStock', 'SoldOut') THEN 'out_of_stock'
+         ELSE 'other' END                                   AS stock_status,
     rating_value,
     review_count,
     sold_qty,

@@ -29,7 +29,12 @@ SELECT
   original_price,
   coalesce(discount_pct, 0)     AS discount_pct,
   coalesce(discount_pct, 0) > 0 AS on_promotion,
-  in_stock
+  in_stock,
+  -- "Sắp Có Hàng" (coming soon) marks pre-orders, which are not the same as sold-out books.
+  CASE WHEN stock_label IS NULL                THEN 'in_stock'
+       WHEN lower(stock_label) = 'sắp có hàng' THEN 'pre_order'
+       WHEN lower(stock_label) = 'hết hàng'    THEN 'out_of_stock'
+       ELSE 'other' END         AS stock_status
 FROM dedup;
 
 -- GOLD 1: one row per category per day, ready for a dashboard.
@@ -43,7 +48,8 @@ SELECT
   round(avg(price), 0)                                        AS avg_price,
   round(100 * avg(CASE WHEN on_promotion THEN 1 ELSE 0 END), 1) AS pct_on_promotion,
   round(avg(CASE WHEN on_promotion THEN discount_pct END), 1) AS avg_discount_when_promoted,
-  round(100 * avg(CASE WHEN in_stock THEN 0 ELSE 1 END), 1)   AS pct_unavailable
+  round(100 * avg(CASE WHEN stock_status = 'pre_order' THEN 1 ELSE 0 END), 1)    AS pct_pre_order,
+  round(100 * avg(CASE WHEN stock_status = 'out_of_stock' THEN 1 ELSE 0 END), 1) AS pct_out_of_stock
 FROM silver_listing
 GROUP BY snapshot_date, category_key;
 

@@ -120,6 +120,9 @@ def test_pipeline_and_analysis_sql_run(cfg, workspace):
     book = workspace.con.execute("""SELECT rank, sold_qty, est_sold_per_day FROM gold_book_sales
                                     WHERE product_id = 11""").fetchall()
     assert book == [(1, 1900, 700.0)]
+    stock = workspace.con.execute("""SELECT category_key, pct_pre_order, pct_out_of_stock FROM gold_category_daily
+                                     WHERE snapshot_date = ? ORDER BY 1""", [DAY2]).fetchall()
+    assert stock == [("thieu-nhi", 0.0, 0.0), ("van-hoc", 25.0, 25.0)]
 
 
 def test_only_new_or_changed_days_are_sent(cfg, workspace):

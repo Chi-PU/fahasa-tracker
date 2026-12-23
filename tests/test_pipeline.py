@@ -12,23 +12,28 @@ DAY1, DAY2 = date(2026, 12, 20), date(2026, 12, 21)
 
 
 def site(cfg, day: int = 1) -> dict:
-    """Two categories. Day 2: book 11 sells more, gets a deeper discount and climbs to #1."""
+    """Two categories. Day 2: book 11 sells more, gets a deeper discount and climbs to #1;
+    book 12 sells out, 13 becomes a pre-order and 20 gets a label we have never seen."""
     vh, tn = cfg.categories
     if day == 1:
         vh1 = [card(10, "Mười", "100.000", "125.000", 20), card(11, "Mười Một", "80.000", "100.000", 20),
                card(12, "Mười Hai", "50.000")]
         sold = {10: "2.5k", 11: "1.2k", 12: "300", 13: "90", 20: "5k"}
+        label, availability = {}, {}
     else:
         vh1 = [card(11, "Mười Một", "60.000", "100.000", 40), card(10, "Mười", "100.000", "125.000", 20),
                card(12, "Mười Hai", "50.000", stock="Hết hàng")]
         sold = {10: "2.6k", 11: "1.9k", 12: "300", 13: "95", 20: "5.1k"}
+        label = {13: "Sắp Có Hàng", 20: "Nhãn Mới"}
+        availability = {12: "OutOfStock", 13: "PreOrder", 20: "Discontinued"}
     pages = {
         cfg.category_url(vh, 1): category_page(vh1),
-        cfg.category_url(vh, 2): category_page([card(13, "Mười Ba", "40.000")]),
-        cfg.category_url(tn, 1): category_page([card(20, "Hai Mươi", "30.000", trending=True)]),
+        cfg.category_url(vh, 2): category_page([card(13, "Mười Ba", "40.000", stock=label.get(13))]),
+        cfg.category_url(tn, 1): category_page([card(20, "Hai Mươi", "30.000", trending=True, stock=label.get(20))]),
     }
     for pid, qty in sold.items():
-        pages[f"https://www.fahasa.com/book-{pid}.html"] = product_page(pid, f"Sách {pid}", 50000, sold=qty)
+        pages[f"https://www.fahasa.com/book-{pid}.html"] = product_page(
+            pid, f"Sách {pid}", 50000, sold=qty, availability=availability.get(pid, "InStock"))
     return pages
 
 
@@ -92,6 +97,17 @@ def test_second_day_produces_changes(tmp_path):
                   [DAY2])
     assert stock == [(False, "Hết hàng")]
     assert query(cfg, "SELECT count(*) FROM dim_date")[0][0] == 2
+
+
+def test_pre_orders_are_not_counted_as_sold_out(tmp_path):
+    cfg = make_config(tmp_path, detail_top_n=3, max_other_products=10)
+    run(cfg, DAY1, site(cfg, 1))
+    run(cfg, DAY2, site(cfg, 2))
+    expected = [(10, "in_stock"), (11, "in_stock"), (12, "out_of_stock"), (13, "pre_order"), (20, "other")]
+    for table in ("fact_daily_listing", "fact_product_daily"):
+        sql = f"SELECT product_id, stock_status FROM {table} WHERE date_key = ? ORDER BY 1"
+        assert query(cfg, sql, [DAY2]) == expected, table
+        assert {s for _, s in query(cfg, sql, [DAY1])} == {"in_stock"}, table
 
 
 def test_other_products_are_capped_and_backlog_continues(tmp_path):
