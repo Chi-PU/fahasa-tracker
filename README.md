@@ -34,8 +34,7 @@ Best-seller lists of 6 categories, 532 listings:
 
 This is one day of data, so it is a starting point, not a conclusion. Trends need several weeks.
 
-<!-- Screenshots: save them in docs/ and add, for example:
-![Databricks pipeline](docs/pipeline.png)
+<!-- Chart to add: save it in docs/ and move this line out of the comment:
 ![Unavailable books by category](docs/unavailable_by_category.png)
 -->
 
@@ -64,6 +63,10 @@ flowchart LR
     I -->|ETL pipeline| K[Silver and gold tables]
     H[Run log<br/>etl_runs] -.- C
 ```
+
+The bronze, silver and gold steps running in Databricks (`databricks/pipeline.sql`):
+
+![Databricks pipeline graph: two bronze tables feed two silver views and three gold views, all completed successfully](docs/pipeline.png)
 
 - **Extract** (`fetch.py`): checks robots.txt, keeps a random 3–6 s gap between requests, retries
   server errors with backoff, stops after 5 failures in a row, and caps each run at 300 requests.
@@ -299,6 +302,7 @@ Prices are in VND. Dates are the local date of the run (`snapshot_date` / `date_
 fahasa_tracker/   config.py, fetch.py, parse.py, db.py, quality.py, pipeline.py, databricks_sync.py, cli.py
 sql/              schema.sql (staging and operations), warehouse.sql and databricks_gold.sql (star schema)
 tests/            parser, fetcher, quality, Databricks and end-to-end tests on synthetic pages
+docs/             screenshots used in this README
 databricks/       pipeline.sql (silver and gold tables), analysis.sql (business questions)
 scripts/          run_daily.ps1, register_task.ps1
 config.toml       categories, politeness limits, storage paths
