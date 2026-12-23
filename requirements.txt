@@ -1,0 +1,4 @@
+requests==2.34.2
+beautifulsoup4==4.15.0
+duckdb==2.0.1
+databricks-sdk==0.180.0

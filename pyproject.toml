@@ -1,0 +1,10 @@
+[project]
+name = "fahasa-tracker"
+version = "0.1.0"
+description = "Daily tracker of Fahasa best-seller rankings, prices, stock and sales (independent personal project)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

@@ -1,0 +1,86 @@
+# Fahasa tracker settings. Paths are relative to the project folder.
+
+[site]
+base_url = "https://www.fahasa.com"
+# Identify the collector honestly. Do not put personal details here.
+user_agent = "Mozilla/5.0 (compatible; fahasa-tracker/0.1; independent personal portfolio project)"
+
+[politeness]
+# A random pause in this range is kept between any two requests.
+min_delay_seconds = 3.0
+max_delay_seconds = 6.0
+# Hard cap on requests in one run, robots.txt included.
+max_requests_per_run = 300
+max_retries = 2
+# Stop the run early if this many pages fail in a row.
+stop_after_consecutive_errors = 5
+timeout_seconds = 30
+
+[collection]
+# Category sort used as the ranking. Fahasa's options include
+# num_orders (Bán Chạy Tuần, weekly best-sellers), num_orders_month and num_orders_year.
+sort = "num_orders"
+# Fahasa offers 12, 24 or 48 products per page.
+page_size = 48
+pages_per_category = 2
+# Product pages give the units-sold counter ("Đã bán"), stock status, reviews and book details.
+# The top N of each category are read every day.
+detail_refresh_top_n = 15
+# Every other listed book is read again after this many days, never-read books first...
+detail_refresh_days = 3
+# ...with at most this many of them per run.
+max_other_products_per_run = 180
+
+[storage]
+data_dir = "data"
+database = "data/fahasa.duckdb"
+raw_dir = "data/raw"
+export_dir = "data/export"
+log_dir = "logs"
+# Raw pages older than this many days are deleted (0 keeps them forever).
+# The parsed rows stay in the database.
+raw_retention_days = 30
+
+[databricks]
+# Login profile created by: databricks auth login --profile fahasa
+# The login itself is kept by the Databricks CLI, never in this file.
+profile = "fahasa"
+# "workspace" is the default catalog in Databricks Free Edition.
+catalog = "workspace"
+schema = "fahasa"
+volume = "landing"
+# Leave empty to use the first SQL warehouse (Free Edition has one).
+warehouse_id = ""
+# Set to true once `databricks-sync` works, to send the data after every daily run.
+sync_after_run = false
+
+# Categories tracked. key: short id used in the data; path: category page on fahasa.com.
+[[categories]]
+key = "van-hoc"
+name = "Văn học"
+path = "/sach-trong-nuoc/van-hoc-trong-nuoc.html"
+
+[[categories]]
+key = "kinh-te"
+name = "Kinh tế - Chính trị - Pháp lý"
+path = "/sach-trong-nuoc/kinh-te-chinh-tri-phap-ly.html"
+
+[[categories]]
+key = "tam-ly-ky-nang"
+name = "Tâm lý - Kỹ năng sống"
+path = "/sach-trong-nuoc/tam-ly-ky-nang-song.html"
+
+[[categories]]
+key = "thieu-nhi"
+name = "Thiếu nhi"
+path = "/sach-trong-nuoc/thieu-nhi.html"
+
+[[categories]]
+key = "manga-comic"
+name = "Manga - Comic"
+path = "/sach-trong-nuoc/manga-comic.html"
+
+[[categories]]
+key = "ngoai-ngu"
+name = "Sách học ngoại ngữ"
+path = "/sach-trong-nuoc/sach-hoc-ngoai-ngu.html"

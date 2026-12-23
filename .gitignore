@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Collected data: never publish raw pages or the full scraped dataset
+data/
+logs/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Extra safety: data files and logins anywhere in the project
+*.duckdb*
+*.parquet
+*.csv
+.env
+.databrickscfg
